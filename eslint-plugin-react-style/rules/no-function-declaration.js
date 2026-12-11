@@ -15,7 +15,7 @@ module.exports = {
   },
 
   create(context) {
-    let sourceCode = context.getSourceCode()
+    let sourceCode = context.sourceCode
 
     return {
       FunctionDeclaration(node) {

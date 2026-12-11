@@ -1,4 +1,5 @@
 module.exports = {
+  meta: { name: "react-style" },
   rules: {
     "prefer-concise-arrow-function": require("./rules/prefer-concise-arrow-function"),
     "no-const-variables": require("./rules/no-const-variables"),
@@ -6,6 +7,7 @@ module.exports = {
     "no-default-export": require("./rules/no-default-export"),
     "no-interface": require("./rules/no-interface"),
     "no-class-component": require("./rules/no-class-component"),
+    "no-class": require("./rules/no-class"),
     "enforce-file-layout": require("./rules/enforce-file-layout"),
     "no-inline-handler": require("./rules/no-inline-handler"),
     "prefer-early-return": require("./rules/prefer-early-return"),

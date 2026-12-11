@@ -32,7 +32,7 @@ export let UserCard = ({ name }: { name: string }) => (
 let double = (x: number) => x * 2
 ```
 
-This rule is auto-fixable with `--fix`. JSX expressions are automatically wrapped in parentheses.
+This rule is auto-fixable with `--fix`. Object literals, comma expressions and JSX are wrapped in parentheses. A body with comments outside the returned expression is reported but not fixed.
 
 ### react-style/no-const-variables (error, fixable)
 
@@ -164,6 +164,29 @@ let UserCard = ({ name }: Props) => (
 let Counter = () => {
   let [count, setCount] = useState(0)
   return ...
+}
+```
+
+### react-style/no-class (off in recommended)
+
+Disallows all classes, not only React components. Use a function that returns an object.
+
+**Bad:**
+
+```ts
+class Store {
+  items = new Map()
+  get(key: string) { return this.items.get(key) }
+}
+```
+
+**Good:**
+
+```ts
+export let createStore = () => {
+  let state = { items: new Map() }
+  let get = (key: string) => state.items.get(key)
+  return { state, get }
 }
 ```
 
@@ -357,8 +380,8 @@ This plugin is located in the ti-reactu repository. To use it in your project:
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
-    "eslint": "^9.0.0",
-    "ti-reactu": "file:/path/to/ti-reactu"
+    "eslint": "^9.0.0 || ^10.0.0",
+    "ti-reactu": "^1.1.0"
   }
 }
 ```
@@ -402,6 +425,20 @@ module.exports = [
   "scripts": {
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix"
+  }
+}
+```
+
+### oxlint
+
+The plugin also runs as an oxlint JS plugin. oxlint parses TypeScript itself, so it works with TypeScript 7. `.oxlintrc.json`:
+
+```json
+{
+  "jsPlugins": ["ti-reactu/eslint-plugin-react-style"],
+  "rules": {
+    "react-style/no-class": "error",
+    "react-style/no-interface": "error"
   }
 }
 ```

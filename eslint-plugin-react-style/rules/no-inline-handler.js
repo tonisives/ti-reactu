@@ -47,7 +47,7 @@ module.exports = {
 
         // Allow short arrow functions (single identifier call)
         if (expression.type === "ArrowFunctionExpression") {
-          let sourceCode = context.getSourceCode()
+          let sourceCode = context.sourceCode
           let expressionText = sourceCode.getText(expression)
 
           // Allow short handlers

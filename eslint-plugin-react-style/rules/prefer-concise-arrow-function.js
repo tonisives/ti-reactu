@@ -16,7 +16,7 @@ module.exports = {
   },
 
   create(context) {
-    let sourceCode = context.getSourceCode()
+    let sourceCode = context.sourceCode
 
     return {
       ArrowFunctionExpression(node) {
@@ -29,25 +29,37 @@ module.exports = {
         if (statement.type !== "ReturnStatement") return
         if (!statement.argument) return
 
+        let returnExpression = statement.argument
+
+        // Comments outside the returned expression would be lost: report without a fix.
+        let losesComments = sourceCode
+          .getCommentsInside(node.body)
+          .some(
+            (comment) =>
+              comment.range[0] < returnExpression.range[0] ||
+              comment.range[1] > returnExpression.range[1]
+          )
+
+        let fix = (fixer) => {
+          let expressionText = sourceCode.getText(returnExpression)
+
+          // `=> {` would start a block, `=> a, b` would end the arrow early.
+          let needsParens =
+            expressionText.startsWith("{") ||
+            returnExpression.type === "SequenceExpression" ||
+            returnExpression.type === "JSXElement" ||
+            returnExpression.type === "JSXFragment"
+
+          return fixer.replaceText(
+            node.body,
+            needsParens ? `(${expressionText})` : expressionText
+          )
+        }
+
         context.report({
           node: node,
           messageId: "unnecessaryBracesReturn",
-          fix(fixer) {
-            let returnExpression = statement.argument
-            let expressionText = sourceCode.getText(returnExpression)
-
-            let paramsText = sourceCode.getText(node).split("=>")[0] + "=>"
-
-            // Wrap JSX in parentheses if needed
-            let needsParens =
-              returnExpression.type === "JSXElement" ||
-              returnExpression.type === "JSXFragment"
-            let newText = needsParens
-              ? `${paramsText} (${expressionText})`
-              : `${paramsText} ${expressionText}`
-
-            return fixer.replaceText(node, newText)
-          },
+          ...(losesComments ? {} : { fix }),
         })
       },
     }

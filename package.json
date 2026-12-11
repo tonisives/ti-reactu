@@ -1,6 +1,6 @@
 {
   "name": "ti-reactu",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "type": "module",
   "exports": {
     "./hooks": {
@@ -30,6 +30,7 @@
     "eslint-plugin-react-style"
   ],
   "scripts": {
+    "prepublishOnly": "pnpm build",
     "build": "tsc",
     "lint": "eslint . --ext .ts,.tsx,.js",
     "lint:fix": "eslint . --ext .ts,.tsx,.js --fix",
